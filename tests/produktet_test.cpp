@@ -1,4 +1,5 @@
 #include "produktet.h"
+#include <cstdio>
 #include <iostream>
 
 int main() {
@@ -7,8 +8,17 @@ int main() {
         i.shto({1, "Qumësht", "Ushqim", 200, 4, 1}) ||
         !i.gjej(1) || i.gjej(1)->sasia != 10 ||
         !i.ndrysho(1, "Bukë e zezë", "Ushqim", 150, 2) ||
-        i.gjej(1)->cmimiQindarka != 150 || !i.hiq(1) || i.gjej(1)) {
+        i.gjej(1)->cmimiQindarka != 150) {
         std::cerr << "Prova e katalogut dështoi.\n"; return 1;
     }
-    std::cout << "Prova e katalogut kaloi.\n";
+    const std::string file = "provat-inventari.tmp";
+    Inventar j;
+    bool ruajtur = i.ruaj(file);
+    bool ngarkuar = ruajtur && j.ngarko(file);
+    std::remove(file.c_str());
+    if (!ngarkuar || !j.gjej(1) || j.gjej(1)->cmimiQindarka != 150 ||
+        !j.hiq(1) || j.gjej(1)) {
+        std::cerr << "Prova e ruajtjes ose heqjes dështoi.\n"; return 1;
+    }
+    std::cout << "Provat e katalogut dhe ruajtjes kaluan.\n";
 }
