@@ -9,7 +9,7 @@ Një projekt ekipor në C++17. Versioni fillestar përmban pjesën 1 të Ammar V
 | Ammar Veliji | Katalogu i produkteve dhe ruajtja në skedar | Përfunduar |
 | Altin Gashi | Pranimi, largimi dhe kontrolli i stokut | Për t'u zhvilluar |
 | Eriana Hereqi | Regjistrimi i shitjeve dhe raporti i të ardhurave | Për t'u zhvilluar |
-| Adea Berisha | Integrimi i menusë, testet dhe dokumentimi përfundimtar | Për t'u zhvilluar |
+| Adea Berisha | Integrimi i menusë, testet dhe dokumentimi përfundimtar | Përfunduar |
 
 Udhëzimet e hollësishme dhe kriteret e pranimit gjenden te [Detyrat e ekipit](docs/detyrat.md). Shpjegimi i pjesës 1 gjendet te [Ammar Veliji](docs/ammar-veliji.md).
 
