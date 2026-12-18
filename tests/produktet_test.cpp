@@ -13,6 +13,9 @@ int main() {
     if (!i.shto({1, "Bukë", "Ushqim", 120, 10, 3}) ||
         i.shto({1, "Qumësht", "Ushqim", 200, 4, 1}) ||
         !i.gjej(1) || i.gjej(1)->sasia != 10 ||
+        i.ndrysho(1, "", "Ushqim", 150, 2) ||
+        i.ndrysho(1, "Bukë", "Ushqim", -1, 2) ||
+        i.gjej(1)->cmimiQindarka != 120 ||
         !i.ndrysho(1, "Bukë e zezë", "Ushqim", 150, 2) ||
         i.gjej(1)->cmimiQindarka != 150) {
         std::cerr << "Prova e katalogut dështoi.\n"; return 1;
