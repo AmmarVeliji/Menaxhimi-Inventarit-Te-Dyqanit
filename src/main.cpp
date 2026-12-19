@@ -51,22 +51,25 @@ int main() {
 
         if (!std::getline(std::cin, zgjedhja) || zgjedhja == "0") break;
 
-        // Opsionet 6, 7 dhe 9 (ndryshojnë stokun dhe ruajnë në inventari.txt)
+        // Opsionet 6, 7 dhe 9 (ndryshojnë stokun dhe ruajnë në inventari.txt VETËM nëse ka sukses)
         if (zgjedhja == "6" || zgjedhja == "7" || zgjedhja == "9") {
             int id = 0, sasia = 0;
             if (!numer("ID: ", id)) break;
             if (!numer("Sasia: ", sasia)) break;
 
+            bool sukses = false;
             if (zgjedhja == "6") {
-                AdeaMenu::pranimStoku(i, id, sasia);
+                sukses = AdeaMenu::pranimStoku(i, id, sasia);
             } else if (zgjedhja == "7") {
-                AdeaMenu::largimStoku(i, id, sasia);
+                sukses = AdeaMenu::largimStoku(i, id, sasia);
             } else {
-                AdeaMenu::shitje(i, statistika, id, sasia);
+                sukses = AdeaMenu::shitje(i, statistika, id, sasia);
             }
 
-            if (!i.ruaj(skedari)) std::cerr << "Ruajtja dështoi.\n";
-            else std::cout << "Ndryshimi u ruajt.\n";
+            if (sukses) {
+                if (!i.ruaj(skedari)) std::cerr << "Ruajtja dështoi.\n";
+                else std::cout << "Ndryshimi u ruajt.\n";
+            }
             continue;
         }
 
