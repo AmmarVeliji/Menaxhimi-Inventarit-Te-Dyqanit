@@ -25,7 +25,16 @@ inline void pranimStoku(Inventar& inv, int id, int sasia) {
         std::cout << "Sasia duhet të jetë pozitive.\n";
         return;
     }
-    if (!inv.ndryshoSasine(id, sasia)) {
+    const auto* prod = inv.gjej(id);
+    if (!prod) {
+        std::cout << "Produkti nuk u gjet.\n";
+        return;
+    }
+    if (prod->sasia > std::numeric_limits<int>::max() - sasia) {
+        std::cout << "Gabim: sasia është shumë e madhe.\n";
+        return;
+    }
+    if (!inv.ndryshoSasine(id, prod->sasia + sasia)) {
         std::cout << "Produkti nuk u gjet.\n";
         return;
     }
@@ -37,7 +46,12 @@ inline void largimStoku(Inventar& inv, int id, int sasia) {
         std::cout << "Sasia duhet të jetë pozitive.\n";
         return;
     }
-    if (!inv.ndryshoSasine(id, -sasia)) {
+    const auto* prod = inv.gjej(id);
+    if (!prod) {
+        std::cout << "Produkti nuk u gjet.\n";
+        return;
+    }
+    if (sasia > prod->sasia || !inv.ndryshoSasine(id, prod->sasia - sasia)) {
         std::cout << "Gabim: stok i pamjaftueshëm ose produkt i pavlefshëm.\n";
         return;
     }
@@ -66,7 +80,11 @@ inline void shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
         std::cout << "Produkti nuk u gjet.\n";
         return;
     }
-    const std::uint64_t cmimi = prod->cmimiQindarka;
+    if (sasia > prod->sasia) {
+        std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
+        return;
+    }
+    const std::uint64_t cmimi = static_cast<std::uint64_t>(prod->cmimiQindarka);
     const std::uint64_t sasiaU64 = static_cast<std::uint64_t>(sasia);
 
     if (cmimi != 0 && sasiaU64 > std::numeric_limits<std::uint64_t>::max() / cmimi) {
@@ -75,7 +93,7 @@ inline void shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
     }
     const std::uint64_t shuma = cmimi * sasiaU64;
 
-    if (!inv.ndryshoSasine(id, -sasia)) {
+    if (!inv.ndryshoSasine(id, prod->sasia - sasia)) {
         std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
         return;
     }
@@ -97,7 +115,7 @@ inline void raporti(const Inventar& inv, const StatistikaSesioni& st) {
     for (const auto& p : inv.lista()) {
         if (p.sasia > 0) {
             const std::uint64_t sasiaP = static_cast<std::uint64_t>(p.sasia);
-            if (p.cmimiQindarka == 0 || sasiaP <= std::numeric_limits<std::uint64_t>::max() / p.cmimiQindarka) {
+            if (p.cmimiQindarka == 0 || sasiaP <= std::numeric_limits<std::uint64_t>::max() / static_cast<std::uint64_t>(p.cmimiQindarka)) {
                 const std::uint64_t shumaP = static_cast<std::uint64_t>(p.cmimiQindarka) * sasiaP;
                 if (vlera <= std::numeric_limits<std::uint64_t>::max() - shumaP) {
                     vlera += shumaP;
