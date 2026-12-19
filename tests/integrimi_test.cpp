@@ -1,6 +1,8 @@
 #include "produktet.h"
 #include <cassert>
+#include <cstdint>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 namespace {
@@ -25,7 +27,7 @@ int main() {
     std::vector<Shitje> shitje;
     const int sasiaShitur = 4;
     assert(sasiaShitur <= p->sasia);
-    assert(inv.ndryshoSasine(1, p->sasia - sasiaShitur));
+    assert(inv.ndryshoSasine(1, -sasiaShitur));
     shitje.push_back({1, sasiaShitur, p->cmimiQindarka});
 
     assert(inv.ruaj(skedarTest));
