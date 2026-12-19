@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 
 namespace AdeaMenu {
 
@@ -65,13 +66,28 @@ inline void shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
         std::cout << "Produkti nuk u gjet.\n";
         return;
     }
-    std::uint64_t cmimi = prod->cmimiQindarka;
+    const std::uint64_t cmimi = prod->cmimiQindarka;
+    const std::uint64_t sasiaU64 = static_cast<std::uint64_t>(sasia);
+
+    if (cmimi != 0 && sasiaU64 > std::numeric_limits<std::uint64_t>::max() / cmimi) {
+        std::cout << "Gabim: vlera e shitjes është shumë e madhe.\n";
+        return;
+    }
+    const std::uint64_t shuma = cmimi * sasiaU64;
+
     if (!inv.ndryshoSasine(id, -sasia)) {
         std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
         return;
     }
-    st.totalShitjeQindarka += cmimi * static_cast<std::uint64_t>(sasia);
-    st.artikujTeShitur += static_cast<std::uint64_t>(sasia);
+
+    if (st.totalShitjeQindarka > std::numeric_limits<std::uint64_t>::max() - shuma ||
+        st.artikujTeShitur > std::numeric_limits<std::uint64_t>::max() - sasiaU64) {
+        std::cout << "Paralajmërim: u arrit kufiri i statistikave të sesionit.\n";
+        return;
+    }
+
+    st.totalShitjeQindarka += shuma;
+    st.artikujTeShitur += sasiaU64;
     std::cout << "Shitja u regjistrua.\n";
 }
 
@@ -79,7 +95,15 @@ inline void raporti(const Inventar& inv, const StatistikaSesioni& st) {
     std::uint64_t vlera = 0;
     int teUleta = 0;
     for (const auto& p : inv.lista()) {
-        vlera += static_cast<std::uint64_t>(p.cmimiQindarka) * static_cast<std::uint64_t>(p.sasia);
+        if (p.sasia > 0) {
+            const std::uint64_t sasiaP = static_cast<std::uint64_t>(p.sasia);
+            if (p.cmimiQindarka == 0 || sasiaP <= std::numeric_limits<std::uint64_t>::max() / p.cmimiQindarka) {
+                const std::uint64_t shumaP = static_cast<std::uint64_t>(p.cmimiQindarka) * sasiaP;
+                if (vlera <= std::numeric_limits<std::uint64_t>::max() - shumaP) {
+                    vlera += shumaP;
+                }
+            }
+        }
         if (p.sasia <= p.minimumi) ++teUleta;
     }
     std::cout << "Produkte: " << inv.lista().size()
