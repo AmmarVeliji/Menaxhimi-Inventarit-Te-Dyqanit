@@ -20,42 +20,44 @@ inline void shfaqMenuShtese() {
               << "10. Raport\n";
 }
 
-inline void pranimStoku(Inventar& inv, int id, int sasia) {
+inline bool pranimStoku(Inventar& inv, int id, int sasia) {
     if (sasia <= 0) {
         std::cout << "Sasia duhet të jetë pozitive.\n";
-        return;
+        return false;
     }
     const auto* prod = inv.gjej(id);
     if (!prod) {
         std::cout << "Produkti nuk u gjet.\n";
-        return;
+        return false;
     }
     if (prod->sasia > std::numeric_limits<int>::max() - sasia) {
         std::cout << "Gabim: sasia është shumë e madhe.\n";
-        return;
+        return false;
     }
     if (!inv.ndryshoSasine(id, prod->sasia + sasia)) {
         std::cout << "Produkti nuk u gjet.\n";
-        return;
+        return false;
     }
     std::cout << "Stoku u rrit me " << sasia << ".\n";
+    return true;
 }
 
-inline void largimStoku(Inventar& inv, int id, int sasia) {
+inline bool largimStoku(Inventar& inv, int id, int sasia) {
     if (sasia <= 0) {
         std::cout << "Sasia duhet të jetë pozitive.\n";
-        return;
+        return false;
     }
     const auto* prod = inv.gjej(id);
     if (!prod) {
         std::cout << "Produkti nuk u gjet.\n";
-        return;
+        return false;
     }
     if (sasia > prod->sasia || !inv.ndryshoSasine(id, prod->sasia - sasia)) {
         std::cout << "Gabim: stok i pamjaftueshëm ose produkt i pavlefshëm.\n";
-        return;
+        return false;
     }
     std::cout << "Stoku u zvogëlua me " << sasia << ".\n";
+    return true;
 }
 
 inline void stokuIUlet(const Inventar& inv) {
@@ -70,43 +72,46 @@ inline void stokuIUlet(const Inventar& inv) {
     if (!ka) std::cout << "Nuk ka produkte me stok të ulët.\n";
 }
 
-inline void shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
+inline bool shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
     if (sasia <= 0) {
         std::cout << "Sasia e shitjes duhet të jetë pozitive.\n";
-        return;
+        return false;
     }
     const auto* prod = inv.gjej(id);
     if (!prod) {
         std::cout << "Produkti nuk u gjet.\n";
-        return;
+        return false;
     }
     if (sasia > prod->sasia) {
         std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
-        return;
+        return false;
     }
+
     const std::uint64_t cmimi = static_cast<std::uint64_t>(prod->cmimiQindarka);
     const std::uint64_t sasiaU64 = static_cast<std::uint64_t>(sasia);
 
     if (cmimi != 0 && sasiaU64 > std::numeric_limits<std::uint64_t>::max() / cmimi) {
         std::cout << "Gabim: vlera e shitjes është shumë e madhe.\n";
-        return;
+        return false;
     }
     const std::uint64_t shuma = cmimi * sasiaU64;
 
-    if (!inv.ndryshoSasine(id, prod->sasia - sasia)) {
-        std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
-        return;
-    }
-
+    // Kontrollo kufirin e të ardhurave / statistikave PARA se të zbresësh stokun
     if (st.totalShitjeQindarka > std::numeric_limits<std::uint64_t>::max() - shuma ||
         st.artikujTeShitur > std::numeric_limits<std::uint64_t>::max() - sasiaU64) {
-        std::cout << "Paralajmërim: u arrit kufiri i statistikave të sesionit.\n";
-        return;
+        std::cout << "Gabim: u arrit kufiri i statistikave të sesionit.\n";
+        return false;
+    }
+
+    if (!inv.ndryshoSasine(id, prod->sasia - sasia)) {
+        std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
+        return false;
     }
 
     st.totalShitjeQindarka += shuma;
     st.artikujTeShitur += sasiaU64;
     std::cout << "Shitja u regjistrua.\n";
+    return true;
 }
 
 inline void raporti(const Inventar& inv, const StatistikaSesioni& st) {
