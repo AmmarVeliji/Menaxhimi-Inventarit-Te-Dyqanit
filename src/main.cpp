@@ -1,12 +1,13 @@
 #include "produktet.h"
+#include "../menu_adea.h"
 #include <charconv>
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
-#include "../menu_adea.h"
 
 namespace {
 const std::string skedari = "inventari.txt";
+
 template<class T>
 bool numer(const std::string& pyetje, T& vlera) {
     std::string tekst;
@@ -14,48 +15,102 @@ bool numer(const std::string& pyetje, T& vlera) {
         T n{};
         auto r = std::from_chars(tekst.data(), tekst.data() + tekst.size(), n);
         if (r.ec == std::errc{} && r.ptr == tekst.data() + tekst.size() && n >= 0) {
-            vlera = n; return true;
+            vlera = n;
+            return true;
         }
         std::cout << "Shkruani një numër të plotë jo negativ.\n";
     }
     return false;
 }
+
 void shfaq(const Produkt& p) {
     std::cout << p.id << " | " << p.emri << " | " << p.kategoria << " | "
               << p.cmimiQindarka / 100 << '.' << std::setw(2) << std::setfill('0')
               << p.cmimiQindarka % 100 << std::setfill(' ') << " EUR | sasia "
               << p.sasia << " | minimumi " << p.minimumi << '\n';
 }
-}
+} // namespace
+
 int main() {
     Inventar i;
+    AdeaMenu::StatistikaSesioni statistika;
+
     std::error_code ec;
     bool ekziston = std::filesystem::exists(skedari, ec);
     if (ec || (ekziston && !i.ngarko(skedari))) {
-        std::cerr << "Skedari i inventarit nuk mund të lexohet.\n"; return 1;
+        std::cerr << "Skedari i inventarit nuk mund të lexohet.\n";
+        return 1;
     }
+
     std::string zgjedhja;
     while (true) {
         std::cout << "\n1. Shto produkt\n2. Lista\n3. Kërko sipas ID-së"
-                     "\n4. Ndrysho produkt\n5. Hiq produkt\n0. Dil\nZgjedhja: ";
+                     "\n4. Ndrysho produkt\n5. Hiq produkt\n";
         AdeaMenu::shfaqMenuShtese();
+        std::cout << "0. Dil\nZgjedhja: ";
+
         if (!std::getline(std::cin, zgjedhja) || zgjedhja == "0") break;
+
+        // Opsionet 6, 7 dhe 9 (ndryshojnë stokun dhe ruajnë në inventari.txt)
+        if (zgjedhja == "6" || zgjedhja == "7" || zgjedhja == "9") {
+            int id = 0, sasia = 0;
+            if (!numer("ID: ", id)) break;
+            if (!numer("Sasia: ", sasia)) break;
+
+            if (zgjedhja == "6") {
+                AdeaMenu::pranimStoku(i, id, sasia);
+            } else if (zgjedhja == "7") {
+                AdeaMenu::largimStoku(i, id, sasia);
+            } else {
+                AdeaMenu::shitje(i, statistika, id, sasia);
+            }
+
+            if (!i.ruaj(skedari)) std::cerr << "Ruajtja dështoi.\n";
+            else std::cout << "Ndryshimi u ruajt.\n";
+            continue;
+        }
+
+        // Opsioni 8: Stoku i ulët
+        if (zgjedhja == "8") {
+            AdeaMenu::stokuIUlet(i);
+            continue;
+        }
+
+        // Opsioni 10: Raport
+        if (zgjedhja == "10") {
+            AdeaMenu::raporti(i, statistika);
+            continue;
+        }
+
+        // Opsionet 1–5 (pjesa jote ekzistuese)
         int id = 0, sasia = 0, minimumi = 0;
         std::int64_t cmimi = 0;
         std::string emri, kategoria;
         bool ndryshim = false;
+
         if (zgjedhja == "2") {
             if (i.lista().empty()) std::cout << "Inventari është bosh.\n";
             for (const auto& p : i.lista()) shfaq(p);
             continue;
         }
+
         if (zgjedhja == "1") {
             if (!numer("ID: ", id)) break;
         } else if (zgjedhja == "3" || zgjedhja == "4" || zgjedhja == "5") {
             if (!numer("ID: ", id)) break;
-            if (!i.gjej(id)) { std::cout << "Produkti nuk u gjet.\n"; continue; }
-            if (zgjedhja == "3") { shfaq(*i.gjej(id)); continue; }
-        } else { std::cout << "Zgjedhje e panjohur.\n"; continue; }
+            if (!i.gjej(id)) {
+                std::cout << "Produkti nuk u gjet.\n";
+                continue;
+            }
+            if (zgjedhja == "3") {
+                shfaq(*i.gjej(id));
+                continue;
+            }
+        } else {
+            std::cout << "Zgjedhje e panjohur.\n";
+            continue;
+        }
+
         if (zgjedhja == "1" || zgjedhja == "4") {
             std::cout << "Emri: ";
             if (!std::getline(std::cin, emri)) break;
@@ -75,6 +130,7 @@ int main() {
             if (konfirmim != "PO") continue;
             ndryshim = i.hiq(id);
         }
+
         if (!ndryshim) std::cout << "Të dhëna të pavlefshme ose ID e përsëritur.\n";
         else if (!i.ruaj(skedari)) std::cerr << "Ruajtja dështoi.\n";
         else std::cout << "Ndryshimi u ruajt.\n";
