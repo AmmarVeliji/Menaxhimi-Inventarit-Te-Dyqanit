@@ -19,6 +19,30 @@ inline void shfaqMenuShtese() {
               << "10. Raport\n";
 }
 
+inline void pranimStoku(Inventar& inv, int id, int sasia) {
+    if (sasia <= 0) {
+        std::cout << "Sasia duhet të jetë pozitive.\n";
+        return;
+    }
+    if (!inv.ndryshoSasine(id, sasia)) {
+        std::cout << "Produkti nuk u gjet.\n";
+        return;
+    }
+    std::cout << "Stoku u rrit me " << sasia << ".\n";
+}
+
+inline void largimStoku(Inventar& inv, int id, int sasia) {
+    if (sasia <= 0) {
+        std::cout << "Sasia duhet të jetë pozitive.\n";
+        return;
+    }
+    if (!inv.ndryshoSasine(id, -sasia)) {
+        std::cout << "Gabim: stok i pamjaftueshëm ose produkt i pavlefshëm.\n";
+        return;
+    }
+    std::cout << "Stoku u zvogëlua me " << sasia << ".\n";
+}
+
 inline void stokuIUlet(const Inventar& inv) {
     bool ka = false;
     for (const auto& p : inv.lista()) {
@@ -29,6 +53,26 @@ inline void stokuIUlet(const Inventar& inv) {
         }
     }
     if (!ka) std::cout << "Nuk ka produkte me stok të ulët.\n";
+}
+
+inline void shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
+    if (sasia <= 0) {
+        std::cout << "Sasia e shitjes duhet të jetë pozitive.\n";
+        return;
+    }
+    const auto* prod = inv.gjej(id);
+    if (!prod) {
+        std::cout << "Produkti nuk u gjet.\n";
+        return;
+    }
+    std::uint64_t cmimi = prod->cmimiQindarka;
+    if (!inv.ndryshoSasine(id, -sasia)) {
+        std::cout << "Nuk ka stok të mjaftueshëm për shitje.\n";
+        return;
+    }
+    st.totalShitjeQindarka += cmimi * static_cast<std::uint64_t>(sasia);
+    st.artikujTeShitur += static_cast<std::uint64_t>(sasia);
+    std::cout << "Shitja u regjistrua.\n";
 }
 
 inline void raporti(const Inventar& inv, const StatistikaSesioni& st) {
