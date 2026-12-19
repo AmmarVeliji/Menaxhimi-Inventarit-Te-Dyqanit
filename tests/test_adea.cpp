@@ -18,7 +18,7 @@ int main() {
     assert(inv.gjej(1)->sasia == 15);
 
     // 2. Largim stoku: kthejmë te 10, pastaj -3 = 7
-    assert(inv.ndryshoSasine(1, -5));
+    assert(inv.ndryshoSasine(1, 10));
     AdeaMenu::largimStoku(inv, 1, 3);
     assert(inv.gjej(1)->sasia == 7);
 
