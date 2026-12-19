@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
+#include "../menu_adea.h"
 
 namespace {
 const std::string skedari = "inventari.txt";
@@ -37,6 +38,7 @@ int main() {
     while (true) {
         std::cout << "\n1. Shto produkt\n2. Lista\n3. Kërko sipas ID-së"
                      "\n4. Ndrysho produkt\n5. Hiq produkt\n0. Dil\nZgjedhja: ";
+        AdeaMenu::shfaqMenuShtese();
         if (!std::getline(std::cin, zgjedhja) || zgjedhja == "0") break;
         int id = 0, sasia = 0, minimumi = 0;
         std::int64_t cmimi = 0;
