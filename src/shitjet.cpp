@@ -43,11 +43,16 @@ bool RegjistriShitjeve::regjistroShitjeMeStok(Inventar& inv,
     }
 
     std::string emri = prod->emri;
-    long long cmimi = prod->cmimiQindarka;
+  long long cmimi = prod->cmimiQindarka;
 
-    if (Stoku::largimi(inv, produktId, sasia) != Stoku::Rezultati::Sukses) {
-        return false;
-    }
+// Kontrollo emrin dhe çmimin PARA se të zvogëlohet stoku
+if (emri.empty() || cmimi <= 0) {
+    return false;
+}
+
+if (Stoku::largimi(inv, produktId, sasia) != Stoku::Rezultati::Sukses) {
+    return false;
+}
 
     return regjistroShitje(produktId, emri, sasia, cmimi, data);
 }
