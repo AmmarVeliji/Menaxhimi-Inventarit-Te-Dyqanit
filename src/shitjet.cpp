@@ -1,6 +1,7 @@
-C++
 #include "shitjet.h"
-
+#include "produktet.h"
+#include "stoku.h"
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -26,6 +27,29 @@ bool RegjistriShitjeve::regjistroShitje(int produktId,
 
     shitjet_.push_back(s);
     return true;
+}
+
+bool RegjistriShitjeve::regjistroShitjeMeStok(Inventar& inv,
+                                              int produktId,
+                                              int sasia,
+                                              const std::string& data) {
+    if (produktId <= 0 || sasia <= 0 || data.empty()) {
+        return false;
+    }
+
+    const auto* prod = inv.gjej(produktId);
+    if (!prod) {
+        return false;
+    }
+
+    std::string emri = prod->emri;
+    long long cmimi = prod->cmimiCente;
+
+    if (Stoku::largimi(inv, produktId, sasia) != Stoku::Rezultati::Sukses) {
+        return false;
+    }
+
+    return regjistroShitje(produktId, emri, sasia, cmimi, data);
 }
 
 const std::vector<Shitje>& RegjistriShitjeve::merrShitjet() const {
@@ -102,11 +126,10 @@ bool RegjistriShitjeve::ngarkoNgaSkedari(const std::string& emriSkedarit) {
 
     shitjet_.clear();
     idRadhes_ = 1;
-
     std::string rreshti;
+
     while (std::getline(in, rreshti)) {
         if (rreshti.empty()) continue;
-
         std::stringstream ss(rreshti);
         std::string pjese;
         Shitje s;
