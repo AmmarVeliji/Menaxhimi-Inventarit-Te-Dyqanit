@@ -1,5 +1,6 @@
 #pragma once
 #include "produktet.h"
+#include "stoku.h"
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
@@ -21,55 +22,46 @@ inline void shfaqMenuShtese() {
 }
 
 inline bool pranimStoku(Inventar& inv, int id, int sasia) {
-    if (sasia <= 0) {
+    switch (Stoku::pranimi(inv, id, sasia)) {
+    case Stoku::Rezultati::Sukses:
+        std::cout << "Stoku u rrit me " << sasia << ".\n";
+        return true;
+    case Stoku::Rezultati::SasiEPavlefshme:
         std::cout << "Sasia duhet të jetë pozitive.\n";
         return false;
-    }
-    const auto* prod = inv.gjej(id);
-    if (!prod) {
-        std::cout << "Produkti nuk u gjet.\n";
-        return false;
-    }
-    if (prod->sasia > std::numeric_limits<int>::max() - sasia) {
+    case Stoku::Rezultati::SasiShumeEMadhe:
         std::cout << "Gabim: sasia është shumë e madhe.\n";
         return false;
-    }
-    if (!inv.ndryshoSasine(id, prod->sasia + sasia)) {
+    default:
         std::cout << "Produkti nuk u gjet.\n";
         return false;
     }
-    std::cout << "Stoku u rrit me " << sasia << ".\n";
-    return true;
 }
 
 inline bool largimStoku(Inventar& inv, int id, int sasia) {
-    if (sasia <= 0) {
+    switch (Stoku::largimi(inv, id, sasia)) {
+    case Stoku::Rezultati::Sukses:
+        std::cout << "Stoku u zvogëlua me " << sasia << ".\n";
+        return true;
+    case Stoku::Rezultati::SasiEPavlefshme:
         std::cout << "Sasia duhet të jetë pozitive.\n";
         return false;
-    }
-    const auto* prod = inv.gjej(id);
-    if (!prod) {
+    case Stoku::Rezultati::StokIPamjaftueshem:
+        std::cout << "Gabim: stok i pamjaftueshëm.\n";
+        return false;
+    default:
         std::cout << "Produkti nuk u gjet.\n";
         return false;
     }
-    if (sasia > prod->sasia || !inv.ndryshoSasine(id, prod->sasia - sasia)) {
-        std::cout << "Gabim: stok i pamjaftueshëm ose produkt i pavlefshëm.\n";
-        return false;
-    }
-    std::cout << "Stoku u zvogëlua me " << sasia << ".\n";
-    return true;
 }
 
 inline void stokuIUlet(const Inventar& inv) {
-    bool ka = false;
-    for (const auto& p : inv.lista()) {
-        if (p.sasia <= p.minimumi) {
-            std::cout << p.id << " | " << p.emri << " | sasia " << p.sasia
-                      << " | minimumi " << p.minimumi << '\n';
-            ka = true;
-        }
+    const auto lista = Stoku::teUleta(inv);
+    for (const auto& p : lista) {
+        std::cout << p.id << " | " << p.emri << " | sasia " << p.sasia
+                  << " | minimumi " << p.minimumi << '\n';
     }
-    if (!ka) std::cout << "Nuk ka produkte me stok të ulët.\n";
+    if (lista.empty()) std::cout << "Nuk ka produkte me stok të ulët.\n";
 }
 
 inline bool shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
