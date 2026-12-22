@@ -43,7 +43,7 @@ bool RegjistriShitjeve::regjistroShitjeMeStok(Inventar& inv,
     }
 
     std::string emri = prod->emri;
-    long long cmimi = prod->cmimiCente;
+    long long cmimi = prod->cmimiQindarka;
 
     if (Stoku::largimi(inv, produktId, sasia) != Stoku::Rezultati::Sukses) {
         return false;
