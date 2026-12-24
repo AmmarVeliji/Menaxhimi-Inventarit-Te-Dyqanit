@@ -1,4 +1,5 @@
 #include "shitjet.h"
+#include "produktet.h"
 #include <cassert>
 #include <iostream>
 
@@ -24,6 +25,30 @@ int main() {
     RegjistriShitjeve reg2;
     assert(reg2.ngarkoNgaSkedari("test_shitjet_tmp.txt"));
     assert(reg2.llogaritTeArdhuratTotaleCente() == 390);
+
+    // Testo shitjen e lidhur me stokun
+    Inventar inv;
+    Produkti p;
+    p.id = 10;
+    p.emri = "Kafe";
+    p.cmimiQindarka = 250;
+    p.sasia = 5;
+    inv.shto(p);
+
+    RegjistriShitjeve regStok;
+    // Shitje valide: duhet te zvogeloje stokun nga 5 ne 3
+    assert(regStok.regjistroShitjeMeStok(inv, 10, 2, "2026-12-19"));
+    const auto* prodPas = inv.gjej(10);
+    assert(prodPas != nullptr && prodPas->sasia == 3);
+    assert(regStok.llogaritSasinTotaleTeShitur() == 2);
+    assert(regStok.llogaritTeArdhuratTotaleCente() == 500);
+
+    // Shitje me sasi me te madhe se stoku: duhet te refuzohet dhe stoku te mbetet 3
+    assert(!regStok.regjistroShitjeMeStok(inv, 10, 10, "2026-12-19"));
+    assert(inv.gjej(10)->sasia == 3);
+
+    // Shitje per produkt qe nuk ekziston: duhet te refuzohet
+    assert(!regStok.regjistroShitjeMeStok(inv, 999, 1, "2026-12-19"));
 
     std::cout << "Te gjitha provat e shitjeve kaluan me sukses!\n";
     return 0;
