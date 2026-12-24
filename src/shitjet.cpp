@@ -119,9 +119,15 @@ bool RegjistriShitjeve::ruajNeSkedar(const std::string& emriSkedarit) const {
             << s.cmimiNjesiCente << ';'
             << s.totaliCente << ';'
             << s.data << '\n';
+        if (!out) {
+            return false;
+        }
     }
-    return true;
+
+    out.flush();
+    return out.good();
 }
+
 
 bool RegjistriShitjeve::ngarkoNgaSkedari(const std::string& emriSkedarit) {
     std::ifstream in(emriSkedarit);
