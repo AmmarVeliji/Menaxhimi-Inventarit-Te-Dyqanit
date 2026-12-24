@@ -28,12 +28,10 @@ int main() {
 
     // Testo shitjen e lidhur me stokun
     Inventar inv;
-    Produkti p;
-    p.id = 10;
-    p.emri = "Kafe";
-    p.cmimiQindarka = 250;
-    p.sasia = 5;
-    inv.shto(p);
+    if (!inv.shto({10, "Kafe", "Pije", 250, 5, 1})) {
+        std::cerr << "Shtimi i produktit ne inventar deshtoi.\n";
+        return 1;
+    }
 
     RegjistriShitjeve regStok;
     // Shitje valide: duhet te zvogeloje stokun nga 5 ne 3
