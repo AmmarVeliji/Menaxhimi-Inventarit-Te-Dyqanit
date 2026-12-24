@@ -1,17 +1,27 @@
 # Menaxhimi i inventarit të dyqanit
 
-Një projekt ekipor në C++17. Versioni fillestar përmban pjesën 1 të Ammar Velijit. Pjesët 2–4 janë detyra për anëtarët e tjerë dhe duhen integruar në të njëjtin projekt.
+Projekt ekipor në C++17 për katalogun, stokun dhe shitjet e dyqanit. Të katër pjesët janë integruar në `main`.
 
 ## Ndarja e punës
 
 | Anëtari | Detyra | Gjendja |
 | --- | --- | --- |
-| Ammar Veliji | Katalogu i produkteve dhe ruajtja në skedar | Përfunduar |
-| Altin Gashi | Pranimi, largimi dhe kontrolli i stokut | Për t'u zhvilluar |
-| Eriana Hereqi | Regjistrimi i shitjeve dhe raporti i të ardhurave | Për t'u zhvilluar |
-| Adea Berisha | Integrimi i menusë, testet dhe dokumentimi përfundimtar | Përfunduar |
+| Ammar Veliji | Katalogu i produkteve, ruajtja dhe validimi | Përfunduar |
+| Altin Gashi | Pranimi, largimi dhe kontrolli i stokut | Përfunduar |
+| Eriana Hereqi | Regjistrimi i shitjeve dhe raporti i të ardhurave | Përfunduar |
+| Adea Berisha | Integrimi i menusë, testet dhe dokumentimi | Përfunduar |
 
 Udhëzimet e hollësishme dhe kriteret e pranimit gjenden te [Detyrat e ekipit](docs/detyrat.md). Shpjegimi i pjesës 1 gjendet te [Ammar Veliji](docs/ammar-veliji.md).
+
+## Pjesët e anëtarëve
+
+### Altin Gashi — menaxhimi i stokut
+
+Moduli në `include/stoku.h` dhe `src/stoku.cpp` ofron pranimin dhe largimin e sasive, si dhe listën e produkteve me stok në minimum ose më poshtë. Veprimet kthejnë rezultat të dallueshëm për sasi të pavlefshme, produkt që mungon, stok të pamjaftueshëm, sasi tepër të madhe ose dështim gjatë ruajtjes. Menuja e përdor këtë modul për opsionet 6, 7 dhe 8. Provat janë te `tests/test_stoku.cpp`.
+
+### Eriana Hereqi — shitjet dhe të ardhurat
+
+Moduli në `include/shitjet.h` dhe `src/shitjet.cpp` regjistron shitjet me ID produkti, sasi, çmim, datë dhe total. Shitja e lidhur me stokun e zvogëlon sasinë në inventar, ndërsa regjistri ruhet dhe ngarkohet nga `shitjet.txt`. Raporti paraqet shitjet dhe të ardhurat. Menuja e përdor për opsionet 9 dhe 10. Provat janë te `tests/test_shitjet.cpp`.
 
 ## Nisja e versionit aktual
 
@@ -29,11 +39,11 @@ Në Windows me g++ mund të përdorni edhe
 
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
-g++ -std=c++17 -Iinclude src/produktet.cpp src/main.cpp -o build/dyqani.exe
+g++ -std=c++17 -Iinclude src/produktet.cpp src/stoku.cpp src/shitjet.cpp src/main.cpp -o build/dyqani.exe
 .\build\dyqani.exe
 ```
 
-Menuja aktuale shton, liston, kërkon, ndryshon dhe heq produkte. Çmimi jepet në centë, për shembull 120 për 1.20 EUR. Të dhënat ruhen në `inventari.txt` në dosjen nga e cila nis programi.
+Menuja shton, liston, kërkon, ndryshon dhe heq produkte. Ajo pranon dhe largon stokun, sinjalizon stokun e ulët, regjistron shitjet dhe shfaq raportin e të ardhurave. Çmimi jepet në centë, për shembull 120 për 1.20 EUR. Inventari ruhet në `inventari.txt`, ndërsa historiku i shitjeve në `shitjet.txt`, në dosjen nga e cila nis programi.
 
 ## Bashkëpunimi në GitHub
 
