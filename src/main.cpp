@@ -1,4 +1,5 @@
 #include "produktet.h"
+#include "shitjet.h"
 #include "../menu_adea.h"
 #include <charconv>
 #include <filesystem>
@@ -7,6 +8,7 @@
 
 namespace {
 const std::string skedari = "inventari.txt";
+const std::string skedariShitjeve = "shitjet.txt";
 
 template<class T>
 bool numer(const std::string& pyetje, T& vlera) {
@@ -34,6 +36,7 @@ void shfaq(const Produkt& p) {
 int main() {
     Inventar i;
     AdeaMenu::StatistikaSesioni statistika;
+    RegjistriShitjeve regjistri;
 
     std::error_code ec;
     bool ekziston = std::filesystem::exists(skedari, ec);
@@ -41,6 +44,9 @@ int main() {
         std::cerr << "Skedari i inventarit nuk mund të lexohet.\n";
         return 1;
     }
+
+    // Ngarko historikun e shitjeve nëse ekziston skedari
+    regjistri.ngarkoNgaSkedari(skedariShitjeve);
 
     std::string zgjedhja;
     while (true) {
@@ -63,7 +69,10 @@ int main() {
             } else if (zgjedhja == "7") {
                 sukses = AdeaMenu::largimStoku(i, id, sasia);
             } else {
-                sukses = AdeaMenu::shitje(i, statistika, id, sasia);
+                std::string data;
+                std::cout << "Data (p.sh. 2026-12-22): ";
+                if (!std::getline(std::cin, data)) break;
+                sukses = AdeaMenu::shitjeMeHistorik(i, statistika, regjistri, id, sasia, data, skedariShitjeve);
             }
 
             if (sukses) {
@@ -82,6 +91,7 @@ int main() {
         // Opsioni 10: Raport
         if (zgjedhja == "10") {
             AdeaMenu::raporti(i, statistika);
+            regjistri.shfaqRaportin();
             continue;
         }
 

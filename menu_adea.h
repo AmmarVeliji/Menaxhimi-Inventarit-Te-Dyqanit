@@ -1,10 +1,12 @@
 #pragma once
 #include "produktet.h"
 #include "stoku.h"
+#include "shitjet.h"
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <string>
 
 namespace AdeaMenu {
 
@@ -103,6 +105,33 @@ inline bool shitje(Inventar& inv, StatistikaSesioni& st, int id, int sasia) {
     st.totalShitjeQindarka += shuma;
     st.artikujTeShitur += sasiaU64;
     std::cout << "Shitja u regjistrua.\n";
+    return true;
+}
+
+// Lidhja e re me modulin e shitjeve dhe ruajtjen e historikut (shitjet.txt)
+inline bool shitjeMeHistorik(Inventar& inv,
+                             StatistikaSesioni& st,
+                             RegjistriShitjeve& reg,
+                             int id,
+                             int sasia,
+                             const std::string& data,
+                             const std::string& skedari = "shitjet.txt") {
+    const auto* prod = inv.gjej(id);
+    if (!prod) {
+        std::cout << "Produkti nuk u gjet.\n";
+        return false;
+    }
+    const std::uint64_t cmimi = static_cast<std::uint64_t>(prod->cmimiQindarka);
+
+    if (!reg.regjistroShitjeMeStok(inv, id, sasia, data)) {
+        std::cout << "Shitja u refuzua (kontrollo sasinë, çmimin ose stokun).\n";
+        return false;
+    }
+
+    st.totalShitjeQindarka += cmimi * static_cast<std::uint64_t>(sasia);
+    st.artikujTeShitur += static_cast<std::uint64_t>(sasia);
+    reg.ruajNeSkedar(skedari);
+    std::cout << "Shitja u regjistrua dhe u ruajt në " << skedari << ".\n";
     return true;
 }
 
