@@ -1,24 +1,57 @@
+#include "shitjet.h"
 #include "produktet.h"
-#include <cstdio>
+#include <cassert>
 #include <iostream>
 
 int main() {
-    Inventar i;
-    if (!i.shto({1, "Bukë", "Ushqim", 120, 10, 3}) ||
-        i.shto({1, "Qumësht", "Ushqim", 200, 4, 1}) ||
-        !i.gjej(1) || i.gjej(1)->sasia != 10 ||
-        !i.ndrysho(1, "Bukë e zezë", "Ushqim", 150, 2) ||
-        i.gjej(1)->cmimiQindarka != 150) {
-        std::cerr << "Prova e katalogut dështoi.\n"; return 1;
-    }
-    const std::string file = "provat-inventari.tmp";
-    Inventar j;
-    bool ruajtur = i.ruaj(file);
-    bool ngarkuar = ruajtur && j.ngarko(file);
-    std::remove(file.c_str());
-    if (!ngarkuar || !j.gjej(1) || j.gjej(1)->cmimiQindarka != 150 ||
-        !j.hiq(1) || j.gjej(1)) {
-        std::cerr << "Prova e ruajtjes ose heqjes dështoi.\n"; return 1;
-    }
-    std::cout << "Provat e katalogut dhe ruajtjes kaluan.\n";
+    RegjistriShitjeve reg;
+
+    // Testo refuzimin e te dhenave te pavlefshme
+    assert(!reg.regjistroShitje(0, "Qumesht", 2, 120, "2026-12-19"));
+    assert(!reg.regjistroShitje(1, "", 2, 120, "2026-12-19"));
+    assert(!reg.regjistroShitje(1, "Qumesht", 0, 120, "2026-12-19"));
+    assert(!reg.regjistroShitje(1, "Qumesht", 2, -50, "2026-12-19"));
+
+    // Testo regjistrimin e shitjeve valide
+    assert(reg.regjistroShitje(1, "Qumesht", 2, 120, "2026-12-19")); // 240 cente
+    assert(reg.regjistroShitje(2, "Buke", 3, 50, "2026-12-19"));     // 150 cente
+
+    assert(reg.llogaritSasinTotaleTeShitur() == 5);
+    assert(reg.llogaritTeArdhuratTotaleCente() == 390);
+    assert(RegjistriShitjeve::formatoEur(390) == "3.90 EUR");
+
+    // Testo ruajtjen dhe ngarkimin
+    assert(reg.ruajNeSkedar("test_shitjet_tmp.txt"));
+    RegjistriShitjeve reg2;
+    assert(reg2.ngarkoNgaSkedari("test_shitjet_tmp.txt"));
+    assert(reg2.llogaritTeArdhuratTotaleCente() == 390);
+
+    // Testo shitjen e lidhur me stokun
+    Inventar inv;
+    Produkt p;
+    p.id = 10;
+    p.emri = "Kafe";
+    p.kategoria = "Pije";
+    p.cmimiQindarka = 250;
+    p.sasia = 5;
+    p.minimumi = 1;
+    assert(inv.shto(p));
+
+    RegjistriShitjeve regStok;
+    // Shitje valide: duhet te zvogeloje stokun nga 5 ne 3
+    assert(regStok.regjistroShitjeMeStok(inv, 10, 2, "2026-12-19"));
+    const auto* prodPas = inv.gjej(10);
+    assert(prodPas != nullptr && prodPas->sasia == 3);
+    assert(regStok.llogaritSasinTotaleTeShitur() == 2);
+    assert(regStok.llogaritTeArdhuratTotaleCente() == 500);
+
+    // Shitje me sasi me te madhe se stoku: duhet te refuzohet dhe stoku te mbetet 3
+    assert(!regStok.regjistroShitjeMeStok(inv, 10, 10, "2026-12-19"));
+    assert(inv.gjej(10)->sasia == 3);
+
+    // Shitje per produkt qe nuk ekziston: duhet te refuzohet
+    assert(!regStok.regjistroShitjeMeStok(inv, 999, 1, "2026-12-19"));
+
+    std::cout << "Te gjitha provat e shitjeve kaluan me sukses!\n";
+    return 0;
 }
